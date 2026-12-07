@@ -1,4 +1,5 @@
 import { getStore } from "@netlify/blobs";
+import {enabled,origins,requireUser} from "../lib/auth.mjs";
 
 function json(data,status=200){
   return new Response(JSON.stringify(data),{
@@ -19,6 +20,7 @@ export default async(req)=>{
   if(req.method==="OPTIONS")return new Response(null,{status:204});
   if(req.method!=="POST")return json({error:"Use POST."},405);
   try{
+    if(enabled())await requireUser(req);
     const body=await req.json();
     const slug=clean(body.slug);
     const name=String(body.name||"Minha Solução").slice(0,160);
@@ -47,7 +49,7 @@ export default async(req)=>{
       metadata:{name,updatedAt:new Date().toISOString(),bytes,version:"v5"}
     });
 
-    const base=origin(req);
+    const base=enabled()?origins().publicOrigin:origin(req);
     return json({
       ok:true,
       name,
@@ -57,6 +59,6 @@ export default async(req)=>{
     });
   }catch(e){
     console.error(e);
-    return json({error:e?.message||"Erro interno ao publicar."},500);
+    return json({error:e?.status?e.message:"Erro interno ao publicar."},e?.status||500);
   }
 };

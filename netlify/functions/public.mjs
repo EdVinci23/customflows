@@ -1,4 +1,5 @@
 import { getStore } from "@netlify/blobs";
+import {enabled,origins} from "../lib/auth.mjs";
 
 function clean(v=""){
   return String(v).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")
@@ -16,6 +17,7 @@ export default async(req)=>{
       });
     }
 
+    if(enabled()){const {publicOrigin}=origins();if(u.origin!==publicOrigin)return new Response(null,{status:302,headers:{location:publicOrigin+'/.netlify/functions/public?slug='+encodeURIComponent(slug),'cache-control':'no-store'}});}
     const pages=getStore({name:"customflows-public-pages",consistency:"strong"});
     const html=await pages.get(slug,{consistency:"strong"});
 
@@ -34,7 +36,7 @@ export default async(req)=>{
       status:200,
       headers:{
         "content-type":"text/html; charset=utf-8",
-        "cache-control":"public,max-age=30,s-maxage=30",
+        "cache-control":enabled()?"no-store":"public,max-age=30,s-maxage=30",
         "x-content-type-options":"nosniff"
       }
     });
