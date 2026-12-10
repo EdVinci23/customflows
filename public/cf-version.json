@@ -1,5 +1,5 @@
 {
-  "version": "V9",
-  "build": "v9-github-verificacao-2026-12-04",
-  "auth": "requires configuration"
+  "version": "V9.1",
+  "build": "v9-1-email-password-2026-12-10",
+  "auth": "email/password; requires configuration"
 }
