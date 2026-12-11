@@ -2,5 +2,5 @@
   "version": "V9.1",
   "build": "v9-1-email-password-2026-12-10",
   "auth": "email/password; requires configuration",
-  "deployCheck": "2026-12-10-admin"
+  "deployCheck": "2026-12-11-auth-env"
 }
